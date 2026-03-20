@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>🎓 AI Tutor - Admin</h1>
+            <div class="nav-links">
+                <span>Admin: {{ session.name }}</span>
+                <a href="{{ url_for('auth.logout') }}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <h2>Admin Dashboard</h2>
+
+        {% for category, message in get_flashed_messages(with_categories=True) %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>{{ total_students }}</h3>
+                <p>Total Students</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ total_questions }}</h3>
+                <p>Questions Asked</p>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <h3>Upload Study Material</h3>
+            <form method="POST" action="{{ url_for('admin.upload_material') }}">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select name="subject" required>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Science">Science</option>
+                        <option value="English">English</option>
+                        <option value="Computer">Computer</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select name="type">
+                        <option value="note">Note</option>
+                        <option value="video">Video Link</option>
+                        <option value="pdf">PDF</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Content</label>
+                    <textarea name="content" rows="5" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Upload Material</button>
+            </form>
+        </div>
+
+        <div class="admin-section">
+            <h3>Recent Student Questions</h3>
+            <div class="questions-list">
+                {% for q in recent_questions %}
+                <div class="question-item">
+                    <p><strong>{{ q.user_name }}</strong> - {{ q.subject }}</p>
+                    <p>Q: {{ q.question }}</p>
+                    <p class="timestamp">{{ q.timestamp.strftime('%Y-%m-%d %H:%M') }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

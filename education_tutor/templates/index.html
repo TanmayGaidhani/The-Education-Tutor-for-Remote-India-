@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tutor for Rural Education</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>🎓 AI Tutor for Rural Education</h1>
+            <div class="nav-links">
+                <a href="{{ url_for('auth.login') }}">Login</a>
+                <a href="{{ url_for('auth.register') }}">Register</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="container">
+            <h2>Learn Anytime, Anywhere</h2>
+            <p>AI-powered education for students in remote areas of India</p>
+            <div class="features">
+                <div class="feature-card">
+                    <h3>🤖 AI Tutor</h3>
+                    <p>Ask questions and get instant explanations</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🌐 Regional Languages</h3>
+                    <p>Learn in Hindi, Marathi, or English</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📚 Study Materials</h3>
+                    <p>Access notes, videos, and resources</p>
+                </div>
+                <div class="feature-card">
+                    <h3>🎯 Multiple Subjects</h3>
+                    <p>Math, Science, English, Computer</p>
+                </div>
+            </div>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">Get Started</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 AI Tutor for Rural Education. Empowering students across India.</p>
+    </footer>
+</body>
+</html>

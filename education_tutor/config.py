@@ -1,0 +1,10 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+class Config:
+    SECRET_KEY = os.getenv('SECRET_KEY', 'dev-secret-key-change-in-production')
+    MONGO_URI = os.getenv('MONGO_URI', 'mongodb://localhost:27017/education_tutor')
+    SCALEDOWN_API_KEY = os.getenv('SCALEDOWN_API_KEY')
+    GROQ_API_KEY = os.getenv('GROQ_API_KEY')
