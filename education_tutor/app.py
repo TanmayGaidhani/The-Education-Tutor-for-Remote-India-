@@ -4,6 +4,7 @@ from config import Config
 from routes.auth import auth_bp
 from routes.chat import chat_bp
 from routes.admin import admin_bp
+from routes.study import study_bp
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -16,6 +17,7 @@ app.mongo = mongo
 app.register_blueprint(auth_bp, url_prefix='/auth')
 app.register_blueprint(chat_bp, url_prefix='/chat')
 app.register_blueprint(admin_bp, url_prefix='/admin')
+app.register_blueprint(study_bp, url_prefix='/study')
 
 @app.route('/')
 def home():

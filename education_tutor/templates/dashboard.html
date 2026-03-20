@@ -30,19 +30,19 @@
             <div class="dashboard-card">
                 <h3>📚 Study Materials</h3>
                 <p>Access notes, videos, and resources</p>
-                <button class="btn btn-secondary" onclick="alert('Coming soon!')">View Materials</button>
+                <a href="{{ url_for('study.materials') }}" class="btn btn-secondary">View Materials</a>
             </div>
 
             <div class="dashboard-card">
                 <h3>📝 Quiz Generator</h3>
                 <p>Test your knowledge with AI-generated quizzes</p>
-                <button class="btn btn-secondary" onclick="alert('Coming soon!')">Take Quiz</button>
+                <a href="{{ url_for('study.quiz_page') }}" class="btn btn-secondary">Take Quiz</a>
             </div>
 
             <div class="dashboard-card">
                 <h3>📊 My Progress</h3>
                 <p>Track your learning journey</p>
-                <button class="btn btn-secondary" onclick="viewHistory()">View History</button>
+                <a href="{{ url_for('study.progress_page') }}" class="btn btn-secondary">View History</a>
             </div>
         </div>
 
@@ -57,16 +57,6 @@
         </div>
     </div>
 
-    <script>
-        function viewHistory() {
-            fetch('/chat/history')
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
-                        alert(`You have asked ${data.questions.length} questions so far!`);
-                    }
-                });
-        }
-    </script>
+
 </body>
 </html>

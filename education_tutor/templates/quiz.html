@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Generator - AI Tutor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .quiz-container { max-width: 800px; margin: 40px auto; padding: 20px; }
+        .quiz-container h2 { color: white; text-align: center; margin-bottom: 30px; }
+        .quiz-setup { background: white; border-radius: 10px; padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .quiz-setup h3 { color: #667eea; margin-bottom: 20px; }
+        .setup-row { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .setup-row select { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; min-width: 150px; }
+        .question-card { background: white; border-radius: 10px; padding: 25px; margin-bottom: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .question-card h4 { color: #333; margin-bottom: 15px; font-size: 1.1rem; }
+        .option { display: block; padding: 10px 15px; margin: 8px 0; border: 2px solid #eee; border-radius: 5px; cursor: pointer; transition: all 0.2s; }
+        .option:hover { border-color: #667eea; background: #f0f0ff; }
+        .option.correct { border-color: #28a745; background: #d4edda; color: #155724; }
+        .option.wrong { border-color: #dc3545; background: #f8d7da; color: #721c24; }
+        .explanation { margin-top: 10px; padding: 10px; background: #fff3cd; border-radius: 5px; color: #856404; font-size: 0.9rem; display: none; }
+        .score-box { background: white; border-radius: 10px; padding: 30px; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .score-box h3 { color: #667eea; font-size: 2rem; margin-bottom: 10px; }
+        .loading-text { color: white; text-align: center; font-size: 1.2rem; padding: 40px; }
+        .back-link { color: white; text-decoration: none; display: inline-block; margin-bottom: 20px; }
+        #quizArea { display: none; }
+        #scoreArea { display: none; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>🎓 AI Tutor</h1>
+            <div class="nav-links">
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('auth.logout') }}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="quiz-container">
+        <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+        <h2>📝 Quiz Generator</h2>
+
+        <div class="quiz-setup" id="setupArea">
+            <h3>Choose your quiz settings</h3>
+            <div class="setup-row">
+                <select id="subject">
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Science">Science</option>
+                    <option value="English">English</option>
+                    <option value="Computer">Computer</option>
+                </select>
+                <select id="difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium">Medium</option>
+                    <option value="hard">Hard</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="generateQuiz()">Generate Quiz</button>
+        </div>
+
+        <div id="loadingText" class="loading-text" style="display:none">⏳ Generating your quiz...</div>
+
+        <div id="quizArea"></div>
+
+        <div class="score-box" id="scoreArea">
+            <h3 id="scoreText"></h3>
+            <p id="scoreMsg" style="color:#666; margin-bottom:20px;"></p>
+            <button class="btn btn-primary" onclick="retryQuiz()">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        let questions = [];
+        let answered = 0;
+        let score = 0;
+
+        function generateQuiz() {
+            const subject = document.getElementById('subject').value;
+            const difficulty = document.getElementById('difficulty').value;
+            document.getElementById('setupArea').style.display = 'none';
+            document.getElementById('loadingText').style.display = 'block';
+            questions = []; answered = 0; score = 0;
+
+            fetch('/study/quiz/generate', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({subject, difficulty})
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('loadingText').style.display = 'none';
+                if (data.success) {
+                    questions = data.questions;
+                    renderQuiz();
+                } else {
+                    document.getElementById('setupArea').style.display = 'block';
+                    alert('❌ ' + data.reply);
+                }
+            });
+        }
+
+        function renderQuiz() {
+            const area = document.getElementById('quizArea');
+            area.innerHTML = questions.map((q, i) => `
+                <div class="question-card" id="q${i}">
+                    <h4>Q${i+1}. ${q.question}</h4>
+                    ${q.options.map(opt => `
+                        <label class="option" onclick="selectAnswer(${i}, this, '${opt.replace(/'/g,"\\'")}', '${q.answer.replace(/'/g,"\\'")}', '${q.explanation.replace(/'/g,"\\'")}')">
+                            ${opt}
+                        </label>
+                    `).join('')}
+                    <div class="explanation" id="exp${i}">💡 ${q.explanation}</div>
+                </div>
+            `).join('');
+            area.style.display = 'block';
+        }
+
+        function selectAnswer(index, el, selected, correct, explanation) {
+            const card = document.getElementById('q' + index);
+            if (card.dataset.answered) return;
+            card.dataset.answered = '1';
+            answered++;
+
+            card.querySelectorAll('.option').forEach(o => o.style.pointerEvents = 'none');
+            if (selected === correct) {
+                el.classList.add('correct');
+                score++;
+            } else {
+                el.classList.add('wrong');
+                card.querySelectorAll('.option').forEach(o => {
+                    if (o.textContent.trim() === correct) o.classList.add('correct');
+                });
+            }
+            document.getElementById('exp' + index).style.display = 'block';
+
+            if (answered === questions.length) {
+                setTimeout(showScore, 800);
+            }
+        }
+
+        function showScore() {
+            document.getElementById('quizArea').style.display = 'none';
+            const pct = Math.round((score / questions.length) * 100);
+            document.getElementById('scoreText').textContent = `Score: ${score}/${questions.length} (${pct}%)`;
+            document.getElementById('scoreMsg').textContent = pct >= 80 ? '🎉 Excellent work!' : pct >= 50 ? '👍 Good effort, keep practicing!' : '📚 Review the topics and try again!';
+            document.getElementById('scoreArea').style.display = 'block';
+        }
+
+        function retryQuiz() {
+            document.getElementById('scoreArea').style.display = 'none';
+            document.getElementById('setupArea').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

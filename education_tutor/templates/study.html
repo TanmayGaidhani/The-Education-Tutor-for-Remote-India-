@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Materials - AI Tutor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .study-container { max-width: 1200px; margin: 40px auto; padding: 20px; }
+        .study-container h2 { color: white; text-align: center; margin-bottom: 30px; }
+        .subject-section { background: white; border-radius: 10px; padding: 25px; margin-bottom: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        .subject-section h3 { color: #667eea; margin-bottom: 20px; font-size: 1.3rem; }
+        .topics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
+        .topic-card { border: 2px solid #eee; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.2s; }
+        .topic-card:hover { border-color: #667eea; transform: translateY(-2px); }
+        .topic-card .icon { font-size: 2rem; margin-bottom: 10px; }
+        .topic-card h4 { color: #333; margin-bottom: 5px; }
+        .topic-card p { color: #888; font-size: 0.9rem; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center; }
+        .modal.active { display: flex; }
+        .modal-box { background: white; border-radius: 10px; padding: 30px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .modal-box h3 { color: #667eea; margin-bottom: 15px; }
+        .modal-box .content { line-height: 1.8; color: #333; white-space: pre-wrap; }
+        .modal-close { float: right; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #999; }
+        .loading { color: #667eea; font-style: italic; }
+        .back-link { color: white; text-decoration: none; display: inline-block; margin-bottom: 20px; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1>🎓 AI Tutor</h1>
+            <div class="nav-links">
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('auth.logout') }}">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="study-container">
+        <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+        <h2>📚 Study Materials</h2>
+
+        {% for subject, topics in materials.items() %}
+        <div class="subject-section">
+            <h3>{{ subject }}</h3>
+            <div class="topics-grid">
+                {% for topic in topics %}
+                <div class="topic-card" onclick="loadTopic('{{ topic.title }}', '{{ subject }}')">
+                    <div class="icon">{{ topic.icon }}</div>
+                    <h4>{{ topic.title }}</h4>
+                    <p>{{ topic.description }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="modal" id="topicModal">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <h3 id="modalTitle"></h3>
+            <div class="content" id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        function loadTopic(topic, subject) {
+            document.getElementById('modalTitle').textContent = topic;
+            document.getElementById('modalContent').innerHTML = '<span class="loading">Loading explanation...</span>';
+            document.getElementById('topicModal').classList.add('active');
+
+            fetch('/study/topic', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({topic, subject})
+            })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('modalContent').textContent = data.success ? data.reply : '❌ ' + data.reply;
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('topicModal').classList.remove('active');
+        }
+
+        document.getElementById('topicModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>
